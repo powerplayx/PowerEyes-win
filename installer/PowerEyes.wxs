@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*"
+           Name="PowerEyes"
+           Language="1033"
+           Codepage="1252"
+           Version="$(var.ProductVersion)"
+           Manufacturer="PowerEyes"
+           UpgradeCode="B0C7B08A-5216-4837-9D74-40E594F5CA19">
+    <Package InstallerVersion="500"
+             Compressed="yes"
+             InstallScope="perUser"
+             Platform="x64" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of PowerEyes is already installed."
+                  AllowSameVersionUpgrades="yes" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Property Id="ARPPRODUCTICON" Value="PowerEyes.ico" />
+    <Property Id="ARPCOMMENTS" Value="LAN device discovery and inventory for Windows" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/powerplayx/PowerEyes-win" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/powerplayx/PowerEyes-win" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/powerplayx/PowerEyes-win/releases/latest" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+
+    <Icon Id="PowerEyes.ico" SourceFile="$(var.AssetDir)\powereyes.ico" />
+
+    <Property Id="NETFRAMEWORK48RELEASE">
+      <RegistrySearch Id="NetFx48ReleaseSearch"
+                      Root="HKLM"
+                      Key="SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full"
+                      Name="Release"
+                      Type="raw"
+                      Win64="yes" />
+    </Property>
+    <Condition Message="PowerEyes requires .NET Framework 4.8 or later. Install .NET Framework 4.8 and run setup again.">
+      Installed OR (NETFRAMEWORK48RELEASE AND NETFRAMEWORK48RELEASE &gt;= "#528040")
+    </Condition>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="ProgramsFolder" Name="Programs">
+          <Directory Id="INSTALLFOLDER" Name="PowerEyes">
+            <Component Id="MainApplication" Guid="D52F8D88-AE2A-499B-A98F-90933C81564F" Win64="yes">
+              <File Id="PowerEyesExe" Name="PowerEyes.exe" Source="$(var.SourceDir)\PowerEyes.exe" KeyPath="yes" />
+              <File Id="ReadmeFile" Name="README.md" Source="$(var.RootDir)\README.md" />
+              <File Id="LicenseFile" Name="LICENSE" Source="$(var.RootDir)\LICENSE" />
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ApplicationProgramsFolder" Name="PowerEyes" />
+      </Directory>
+      <Directory Id="DesktopFolder" />
+    </Directory>
+
+    <Component Id="ApplicationShortcut" Guid="F6776D0A-6ACA-44F7-8190-AEE267FAE8B8" Directory="ApplicationProgramsFolder">
+      <Shortcut Id="ApplicationStartMenuShortcut"
+                Name="PowerEyes"
+                Description="PowerEyes LAN device scanner"
+                Target="[INSTALLFOLDER]PowerEyes.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="PowerEyes.ico" />
+      <RemoveFolder Id="RemoveApplicationProgramsFolder" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\PowerEyes" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Component Id="DesktopShortcut" Guid="78B385D2-6BDB-4F0E-AF4B-5906AA6D482B" Directory="DesktopFolder">
+      <Shortcut Id="ApplicationDesktopShortcut"
+                Name="PowerEyes"
+                Description="PowerEyes LAN device scanner"
+                Target="[INSTALLFOLDER]PowerEyes.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="PowerEyes.ico" />
+      <RegistryValue Root="HKCU" Key="Software\PowerEyes" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Feature Id="MainFeature" Title="PowerEyes" Description="PowerEyes application, Start Menu shortcut and desktop shortcut" Level="1">
+      <ComponentRef Id="MainApplication" />
+      <ComponentRef Id="ApplicationShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+
+    <UIRef Id="WixUI_InstallDir" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.InstallerDir)\License.rtf" />
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.InstallerDir)\banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.InstallerDir)\dialog.bmp" />
+  </Product>
+</Wix>

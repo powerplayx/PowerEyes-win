@@ -5,9 +5,10 @@
 
     Versioning
       version.json holds the latest successful build number.
-      The display/file version is  0.5 + build / 100  formatted with two decimals:
-        build 1  -> 0.51
-        build 50 -> 1.00
+      The display/file version is  1.2 + build / 100  formatted with two decimals:
+        build 1  -> 1.21
+        build 2  -> 1.22
+        build 80 -> 2.00
       Every normal build increments the build number after a successful compile.
       Use -NoIncrement to rebuild the version currently recorded in version.json.
 
@@ -47,8 +48,8 @@ try {
     $build = $lastBuild
     if (-not $NoIncrement) { $build = $lastBuild + 1 }
 
-    # version = 0.5 + build / 100, formatted as major.minor (two decimals)
-    $totalHundredths = 50 + $build
+    # version = 1.2 + build / 100, formatted as major.minor (two decimals)
+    $totalHundredths = 120 + $build
     $versionMajor = [int][math]::Floor($totalHundredths / 100)
     $versionMinor = $totalHundredths % 100
     $version = '{0}.{1:00}' -f $versionMajor, $versionMinor

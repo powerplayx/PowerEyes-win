@@ -1,4 +1,5 @@
 artifacts/
+build/
 *.user
 *.suo
 .vs/
